@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Himanflix</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background: #000;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .hero-section {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.7)), 
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080"><defs><pattern id="movieGrid" x="0" y="0" width="200" height="300" patternUnits="userSpaceOnUse"><rect width="180" height="270" x="10" y="15" fill="%23333" rx="8"/><rect width="160" height="90" x="20" y="25" fill="%23555" rx="4"/><rect width="120" height="15" x="40" y="130" fill="%23777" rx="2"/><rect width="100" height="15" x="50" y="155" fill="%23666" rx="2"/></pattern></defs><rect width="100%" height="100%" fill="url(%23movieGrid)"/></svg>');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Animated background of movie posters */
+        .background-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.3;
+            background: 
+                linear-gradient(45deg, #1a1a1a 25%, transparent 25%), 
+                linear-gradient(-45deg, #1a1a1a 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #1a1a1a 75%), 
+                linear-gradient(-45deg, transparent 75%, #1a1a1a 75%);
+            background-size: 60px 60px;
+            background-position: 0 0, 0 30px, 30px -30px, -30px 0px;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        /* Movie poster elements */
+        .movie-poster {
+            position: absolute;
+            border-radius: 8px;
+            opacity: 0.6;
+            transition: transform 0.3s ease;
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: flex-end;
+            padding: 15px;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+
+        .movie-poster::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            border-radius: 0 0 8px 8px;
+            z-index: -1;
+        }
+
+        /* Stranger Things */
+        .movie-poster:nth-child(1) { 
+            width: 150px; 
+            height: 225px; 
+            top: 10%; 
+            left: 5%; 
+            background: linear-gradient(45deg, #1a1a1a, #333), 
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 225"><rect width="150" height="225" fill="%23000"/><text x="75" y="60" fill="%23ff0000" font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle">STRANGER</text><text x="75" y="80" fill="%23ff0000" font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle">THINGS</text><circle cx="75" cy="130" r="30" fill="none" stroke="%23ff0000" stroke-width="2"/><rect x="40" y="160" width="70" height="40" fill="%23222" rx="5"/></svg>');
+        }
+        .movie-poster:nth-child(1)::after { content: 'STRANGER THINGS'; font-size: 10px; }
+
+        /* The Crown */
+        .movie-poster:nth-child(2) { 
+            width: 120px; 
+            height: 180px; 
+            top: 15%; 
+            right: 8%; 
+            background: linear-gradient(45deg, #1a1a1a, #333),
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 180"><rect width="120" height="180" fill="%23000"/><polygon points="60,40 75,60 60,80 45,60" fill="%23ffd700"/><text x="60" y="120" fill="%23ffd700" font-family="Arial" font-size="12" font-weight="bold" text-anchor="middle">THE</text><text x="60" y="140" fill="%23ffd700" font-family="Arial" font-size="12" font-weight="bold" text-anchor="middle">CROWN</text></svg>');
+        }
+        .movie-poster:nth-child(2)::after { content: 'THE CROWN'; font-size: 9px; }
+
+        /* Bridgerton */
+        .movie-poster:nth-child(3) { 
+            width: 140px; 
+            height: 210px; 
+            bottom: 20%; 
+            left: 8%; 
+            background: linear-gradient(45deg, #1a1a1a, #333),
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 210"><rect width="140" height="210" fill="%23000"/><rect x="20" y="30" width="100" height="120" fill="%23ff69b4" opacity="0.3" rx="10"/><text x="70" y="120" fill="%23ff69b4" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle">BRIDGERTON</text><circle cx="70" cy="80" r="25" fill="none" stroke="%23ff69b4" stroke-width="2"/></svg>');
+        }
+        .movie-poster:nth-child(3)::after { content: 'BRIDGERTON'; font-size: 10px; }
+
+        /* Money Heist */
+        .movie-poster:nth-child(4) { 
+            width: 130px; 
+            height: 195px; 
+            bottom: 15%; 
+            right: 12%; 
+            background: linear-gradient(45deg, #1a1a1a, #333),
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 195"><rect width="130" height="195" fill="%23000"/><ellipse cx="65" cy="70" rx="30" ry="40" fill="%23ff0000"/><text x="65" y="130" fill="%23ff0000" font-family="Arial" font-size="10" font-weight="bold" text-anchor="middle">MONEY</text><text x="65" y="145" fill="%23ff0000" font-family="Arial" font-size="10" font-weight="bold" text-anchor="middle">HEIST</text></svg>');
+        }
+        .movie-poster:nth-child(4)::after { content: 'MONEY HEIST'; font-size: 9px; }
+
+        /* The Witcher */
+        .movie-poster:nth-child(5) { 
+            width: 110px; 
+            height: 165px; 
+            top: 30%; 
+            left: 15%; 
+            background: linear-gradient(45deg, #1a1a1a, #333),
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 165"><rect width="110" height="165" fill="%23000"/><path d="M55 30 L70 60 L55 90 L40 60 Z" fill="%23888"/><text x="55" y="120" fill="%23888" font-family="Arial" font-size="9" font-weight="bold" text-anchor="middle">THE</text><text x="55" y="135" fill="%23888" font-family="Arial" font-size="9" font-weight="bold" text-anchor="middle">WITCHER</text></svg>');
+        }
+        .movie-poster:nth-child(5)::after { content: 'THE WITCHER'; font-size: 8px; }
+
+        /* Squid Game */
+        .movie-poster:nth-child(6) { 
+            width: 160px; 
+            height: 240px; 
+            top: 25%; 
+            right: 20%; 
+            background: linear-gradient(45deg, #1a1a1a, #333),
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 240"><rect width="160" height="240" fill="%23000"/><circle cx="80" cy="80" r="35" fill="%23ff1493"/><polygon points="80,45 95,75 80,105 65,75" fill="%23fff"/><text x="80" y="150" fill="%23ff1493" font-family="Arial" font-size="12" font-weight="bold" text-anchor="middle">SQUID</text><text x="80" y="170" fill="%23ff1493" font-family="Arial" font-size="12" font-weight="bold" text-anchor="middle">GAME</text></svg>');
+        }
+        .movie-poster:nth-child(6)::after { content: 'SQUID GAME'; font-size: 10px; }
+
+        /* Additional movie posters */
+        .movie-poster:nth-child(7) { 
+            width: 125px; 
+            height: 190px; 
+            top: 5%; 
+            left: 25%; 
+            background: linear-gradient(45deg, #1a1a1a, #333),
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 125 190"><rect width="125" height="190" fill="%23000"/><rect x="25" y="40" width="75" height="100" fill="%23dc143c" opacity="0.8"/><text x="62.5" y="120" fill="%23dc143c" font-family="Arial" font-size="10" font-weight="bold" text-anchor="middle">OZARK</text></svg>');
+        }
+        .movie-poster:nth-child(7)::after { content: 'OZARK'; font-size: 9px; }
+
+        .movie-poster:nth-child(8) { 
+            width: 135px; 
+            height: 200px; 
+            bottom: 25%; 
+            right: 35%; 
+            background: linear-gradient(45deg, #1a1a1a, #333),
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 135 200"><rect width="135" height="200" fill="%23000"/><circle cx="67.5" cy="70" r="30" fill="%236a5acd"/><text x="67.5" y="130" fill="%236a5acd" font-family="Arial" font-size="10" font-weight="bold" text-anchor="middle">DARK</text></svg>');
+        }
+        .movie-poster:nth-child(8)::after { content: 'DARK'; font-size: 9px; }
+
+        .movie-poster:nth-child(9) { 
+            width: 115px; 
+            height: 175px; 
+            top: 40%; 
+            right: 5%; 
+            background: linear-gradient(45deg, #1a1a1a, #333),
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 115 175"><rect width="115" height="175" fill="%23000"/><rect x="20" y="30" width="75" height="90" fill="%23ff4500" opacity="0.7"/><text x="57.5" y="110" fill="%23ff4500" font-family="Arial" font-size="9" font-weight="bold" text-anchor="middle">LUCIFER</text></svg>');
+        }
+        .movie-poster:nth-child(9)::after { content: 'LUCIFER'; font-size: 9px; }
+
+        .movie-poster:nth-child(10) { 
+            width: 145px; 
+            height: 220px; 
+            bottom: 5%; 
+            left: 30%; 
+            background: linear-gradient(45deg, #1a1a1a, #333),
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 145 220"><rect width="145" height="220" fill="%23000"/><polygon points="72.5,40 90,70 72.5,100 55,70" fill="%2300ced1"/><text x="72.5" y="140" fill="%2300ced1" font-family="Arial" font-size="10" font-weight="bold" text-anchor="middle">BREAKING</text><text x="72.5" y="155" fill="%2300ced1" font-family="Arial" font-size="10" font-weight="bold" text-anchor="middle">BAD</text></svg>');
+        }
+        .movie-poster:nth-child(10)::after { content: 'BREAKING BAD'; font-size: 9px; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(2deg); }
+        }
+
+        .header {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 50px;
+            z-index: 10;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, transparent 100%);
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            color: #e50914;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .language-selector {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.4);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .sign-in-btn {
+            background: #e50914;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .sign-in-btn:hover {
+            background: #f40612;
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 950px;
+            z-index: 5;
+            padding: 0 20px;
+        }
+
+        .hero-title {
+            font-size: 64px;
+            font-weight: 900;
+            margin-bottom: 30px;
+            line-height: 1.1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .hero-subtitle {
+            font-size: 26px;
+            margin-bottom: 30px;
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        .hero-description {
+            font-size: 20px;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        .signup-form {
+            display: flex;
+            gap: 0;
+            max-width: 600px;
+            margin: 0 auto;
+            align-items: stretch;
+        }
+
+        .email-input {
+            flex: 1;
+            padding: 16px 20px;
+            font-size: 16px;
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 4px 0 0 4px;
+            background: rgba(22,22,22,0.7);
+            color: white;
+            outline: none;
+        }
+
+        .email-input::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+
+        .get-started-btn {
+            background: #e50914;
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.2s;
+            white-space: nowrap;
+        }
+
+        .get-started-btn:hover {
+            background: #f40612;
+        }
+
+        .get-started-btn::after {
+            content: '>';
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .bottom-gradient {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 200px;
+            background: linear-gradient(to top, #000 0%, transparent 100%);
+            z-index: 2;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 15px 20px;
+            }
+            
+            .logo {
+                font-size: 24px;
+            }
+            
+            .hero-title {
+                font-size: 48px;
+            }
+            
+            .hero-subtitle {
+                font-size: 22px;
+            }
+            
+            .hero-description {
+                font-size: 18px;
+            }
+            
+            .signup-form {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .email-input {
+                border-radius: 4px;
+            }
+            
+            .get-started-btn {
+                border-radius: 4px;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero-section">
+        <div class="background-grid"></div>
+        
+        <!-- Floating movie posters -->
+        <div class="movie-poster"></div>
+        <div class="movie-poster"></div>
+        <div class="movie-poster"></div>
+        <div class="movie-poster"></div>
+        <div class="movie-poster"></div>
+        <div class="movie-poster"></div>
+        
+        <header class="header">
+            <div class="logo">HIMANFLIX</div>
+            <div class="header-right">
+                <select class="language-selector">
+                    <option value="en">🌐 English</option>
+                    <option value="hi">🌐 हिन्दी</option>
+                </select>
+                <button class="sign-in-btn">Sign In</button>
+            </div>
+        </header>
+
+        <div class="hero-content">
+            <h1 class="hero-title">Unlimited movies, TV shows and more</h1>
+            <h2 class="hero-subtitle">Starts at ₹149. Cancel at any time.</h2>
+            <p class="hero-description">Ready to watch? Enter your email to create or restart your membership.</p>
+            
+            <form class="signup-form">
+                <input type="email" class="email-input" placeholder="Email address" required>
+                <button type="submit" class="get-started-btn">Get Started</button>
+            </form>
+        </div>
+        
+        <div class="bottom-gradient"></div>
+    </div>
+
+    <script>
+        // Add some interactivity to movie posters
+        document.querySelectorAll('.movie-poster').forEach(poster => {
+            poster.addEventListener('mouseenter', () => {
+                poster.style.transform = 'scale(1.05) rotate(5deg)';
+                poster.style.opacity = '0.8';
+            });
+            
+            poster.addEventListener('mouseleave', () => {
+                poster.style.transform = 'scale(1) rotate(0deg)';
+                poster.style.opacity = '0.6';
+            });
+        });
+
+        // Form submission handler
+        document.querySelector('.signup-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.querySelector('.email-input').value;
+            if (email) {
+                alert(`Welcome to Himanflix! Account creation started for: ${email}`);
+            }
+        });
+
+        // Animate movie posters on load
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.movie-poster').forEach((poster, index) => {
+                poster.style.animation = `float ${20 + index * 2}s ease-in-out infinite`;
+                poster.style.animationDelay = `${index * 0.5}s`;
+            });
+        });
+    </script>
+</body>
+</html>
